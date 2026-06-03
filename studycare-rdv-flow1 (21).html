@@ -1,0 +1,1846 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>StudyCare PRO — Prise de RDV</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --primary-blue: #012888;
+    --primary-pink: #DD1F8B;
+    --light-blue: #0A5ACC;
+    --text-primary: #27262A;
+    --grey-border: #E7E7E7;
+    --bg: #FAFAFA;
+    --surface: #FFFFFF;
+
+    --xs: 4px;
+    --sm: 8px;
+    --md: 16px;
+    --lg: 24px;
+    --xl: 48px;
+    --xxl: 64px;
+
+    --radius-sm: 8px;
+    --radius-card: 12px;
+    --radius-lg: 16px;
+    --radius-xl: 24px;
+    --radius-pill: 999px;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Poppins', sans-serif;
+    background: var(--bg);
+    color: var(--text-primary);
+    min-height: 100vh;
+    font-size: 14px;
+    line-height: 20px;
+  }
+
+  /* NAV */
+  nav {
+    background: var(--primary-blue);
+    height: 60px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 var(--xl);
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+
+  .nav-logo {
+    display: flex;
+    align-items: center;
+    gap: var(--sm);
+    color: white;
+    font-size: 18px;
+    font-weight: 600;
+    letter-spacing: -0.3px;
+  }
+
+  .nav-logo-icon {
+    width: 28px; height: 28px;
+    background: white;
+    border-radius: 6px;
+    display: flex; align-items: center; justify-content: center;
+  }
+
+  .nav-logo-icon svg { width: 18px; height: 18px; }
+
+  .badge-pro {
+    background: rgba(255,255,255,0.2);
+    color: white;
+    font-size: 10px;
+    font-weight: 600;
+    padding: 2px 7px;
+    border-radius: var(--radius-pill);
+    letter-spacing: 0.5px;
+  }
+
+  .nav-links {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    list-style: none;
+  }
+
+  .nav-links li a {
+    color: rgba(255,255,255,0.75);
+    text-decoration: none;
+    font-size: 14px;
+    font-weight: 400;
+    padding: 6px 14px;
+    border-radius: var(--radius-pill);
+    transition: all 0.15s;
+  }
+
+  .nav-links li a:hover { color: white; }
+  .nav-links li a.active {
+    background: white;
+    color: var(--primary-blue);
+    font-weight: 600;
+  }
+
+  .nav-avatar {
+    width: 36px; height: 36px;
+    border-radius: var(--radius-pill);
+    background: var(--light-blue);
+    border: 2px solid rgba(255,255,255,0.4);
+    overflow: hidden;
+    cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    color: white; font-weight: 600; font-size: 13px;
+  }
+
+  /* BREADCRUMB */
+  .breadcrumb {
+    padding: var(--md) var(--xl);
+    display: flex;
+    align-items: center;
+    gap: var(--sm);
+    font-size: 14px;
+    color: var(--text-primary);
+  }
+
+  .breadcrumb a {
+    color: var(--text-primary);
+    text-decoration: none;
+    display: flex; align-items: center; gap: 6px;
+    opacity: 0.6;
+    font-weight: 400;
+    cursor: pointer;
+    transition: opacity 0.15s;
+  }
+
+  .breadcrumb a:hover { opacity: 1; }
+
+  /* STEPPER */
+  .stepper-wrapper {
+    background: white;
+    border-bottom: 1px solid var(--grey-border);
+    padding: var(--lg) var(--xl);
+  }
+
+  .stepper {
+    display: flex;
+    align-items: center;
+    width: 100%;
+    max-width: 1344px; /* 1440 - 2×48px padding */
+  }
+
+  .step {
+    display: flex;
+    align-items: center;
+    gap: var(--sm);
+    flex: 1;
+    cursor: pointer;
+    transition: opacity 0.2s;
+    min-width: 0;
+  }
+
+  .step:not(.active):not(.done) { opacity: 0.45; }
+
+  /* Halo outer ring for active step */
+  .step-circle-wrap {
+    position: relative;
+    flex-shrink: 0;
+    width: 52px; height: 52px;
+    display: flex; align-items: center; justify-content: center;
+  }
+
+  .step-circle-halo {
+    position: absolute;
+    inset: 0;
+    border-radius: var(--radius-pill);
+    background: rgba(1, 40, 136, 0.1);
+    opacity: 0;
+    transition: opacity 0.25s;
+  }
+
+  .step.active .step-circle-halo { opacity: 1; }
+
+  .step-circle {
+    width: 40px; height: 40px;
+    border-radius: var(--radius-pill);
+    border: 2px solid var(--grey-border);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 14px;
+    font-weight: 600;
+    color: #999;
+    transition: all 0.25s;
+    background: white;
+    position: relative;
+    z-index: 1;
+  }
+
+  .step.active .step-circle {
+    background: var(--primary-blue);
+    border-color: var(--primary-blue);
+    color: white;
+  }
+
+  .step.done .step-circle {
+    background: var(--primary-blue);
+    border-color: var(--primary-blue);
+    color: white;
+  }
+
+  .step-label { line-height: 1.3; min-width: 0; }
+  .step-label .step-num { font-size: 11px; color: #aaa; font-weight: 500; }
+  .step-label .step-name { font-size: 13px; font-weight: 500; color: var(--text-primary); white-space: nowrap; }
+  .step.active .step-label .step-name { color: var(--primary-blue); font-weight: 600; }
+  .step.active .step-label .step-num { color: var(--primary-blue); }
+
+  .step-arrow {
+    color: var(--grey-border);
+    font-size: 18px;
+    flex-shrink: 0;
+    margin: 0 var(--md);
+    line-height: 1;
+  }
+
+  /* MAIN LAYOUT */
+  .main-layout {
+    display: flex;
+    gap: var(--lg);
+    padding: var(--lg) var(--xl) var(--xl);
+    align-items: flex-start;
+    max-width: 1440px;
+  }
+
+  .content-area {
+    flex: 1;
+    min-width: 0;
+  }
+
+  /* STEP PANELS */
+  .step-panel { display: none; }
+  .step-panel.active { display: block; }
+
+  .step-title {
+    font-size: 24px;
+    line-height: 32px;
+    font-weight: 600;
+    color: var(--text-primary);
+    margin-bottom: var(--sm);
+  }
+
+  .step-subtitle {
+    font-size: 14px;
+    color: #888;
+    margin-bottom: var(--lg);
+  }
+
+  /* SEARCH */
+  .search-row {
+    display: flex;
+    gap: var(--md);
+    margin-bottom: var(--lg);
+    align-items: center;
+  }
+
+  .search-input-wrap {
+    flex: 1;
+    position: relative;
+  }
+
+  .search-input-wrap svg {
+    position: absolute;
+    left: 14px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: #aaa;
+    width: 16px; height: 16px;
+  }
+
+  .search-input {
+    width: 100%;
+    height: 48px;
+    border: 1px solid var(--grey-border);
+    border-radius: var(--radius-sm);
+    padding: 0 var(--md) 0 42px;
+    font-family: 'Poppins', sans-serif;
+    font-size: 14px;
+    color: var(--text-primary);
+    background: white;
+    outline: none;
+    transition: border-color 0.15s;
+  }
+
+  .search-input:focus { border-color: var(--primary-blue); }
+  .search-input::placeholder { color: #bbb; }
+
+  .btn-primary {
+    height: 48px;
+    padding: 0 var(--lg);
+    background: transparent;
+    border: 1.5px solid var(--primary-blue);
+    color: var(--primary-blue);
+    border-radius: var(--radius-sm);
+    font-family: 'Poppins', sans-serif;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    display: flex; align-items: center; gap: var(--sm);
+    white-space: nowrap;
+    transition: all 0.15s;
+  }
+
+  .btn-primary:hover {
+    background: var(--primary-blue);
+    color: white;
+  }
+
+  .btn-fill {
+    background: var(--primary-blue);
+    color: white;
+    border-color: var(--primary-blue);
+  }
+
+  .btn-fill:hover {
+    background: #011d6e;
+    border-color: #011d6e;
+    color: white;
+  }
+
+  /* PATIENT LIST */
+  .patient-list {
+    border: 1px solid var(--grey-border);
+    border-radius: var(--radius-card);
+    overflow: hidden;
+    background: white;
+  }
+
+  .patient-row {
+    display: flex;
+    align-items: center;
+    padding: var(--md) var(--lg);
+    border-bottom: 1px solid var(--grey-border);
+    cursor: pointer;
+    transition: background 0.12s;
+    gap: var(--md);
+  }
+
+  .patient-row:last-child { border-bottom: none; }
+  .patient-row:hover { background: #f5f7ff; }
+  .patient-row.selected { background: #eef2ff; }
+
+  .avatar {
+    width: 36px; height: 36px;
+    border-radius: var(--radius-pill);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 12px;
+    font-weight: 700;
+    flex-shrink: 0;
+    color: white;
+  }
+
+  .patient-name {
+    font-size: 14px;
+    font-weight: 500;
+    min-width: 160px;
+  }
+
+  .patient-email {
+    font-size: 13px;
+    color: #888;
+    flex: 1;
+  }
+
+  .patient-phone {
+    font-size: 13px;
+    color: #888;
+    min-width: 130px;
+  }
+
+  .row-arrow {
+    color: #ccc;
+    font-size: 16px;
+    margin-left: auto;
+    flex-shrink: 0;
+  }
+
+  /* SIDEBAR RECAP */
+  .sidebar-recap {
+    width: 350px;
+    min-width: 350px;
+    flex-shrink: 0;
+    background: white;
+    border: 1px solid var(--grey-border);
+    border-radius: var(--radius-card);
+    padding: var(--lg);
+    position: sticky;
+    top: 80px;
+  }
+
+  .recap-title {
+    font-size: 16px;
+    font-weight: 600;
+    color: var(--text-primary);
+    margin-bottom: var(--md);
+  }
+
+  .recap-progress {
+    height: 4px;
+    background: var(--grey-border);
+    border-radius: var(--radius-pill);
+    margin-bottom: var(--lg);
+    overflow: hidden;
+  }
+
+  .recap-progress-bar {
+    height: 100%;
+    background: var(--primary-blue);
+    border-radius: var(--radius-pill);
+    transition: width 0.4s ease;
+  }
+
+  .recap-items { display: flex; flex-direction: column; gap: var(--md); }
+
+  .recap-item {
+    display: flex;
+    gap: var(--md);
+    align-items: flex-start;
+  }
+
+  .recap-icon {
+    width: 32px; height: 32px;
+    border-radius: var(--radius-pill);
+    background: var(--bg);
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+    color: #aaa;
+  }
+
+  .recap-icon.filled { background: #eef2ff; color: var(--primary-blue); }
+
+  .recap-item-label {
+    font-size: 11px;
+    color: #aaa;
+    font-weight: 500;
+    text-transform: uppercase;
+    letter-spacing: 0.4px;
+  }
+
+  .recap-item-value {
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--text-primary);
+    margin-top: 2px;
+  }
+
+  .recap-item-value.empty { color: #ccc; font-weight: 400; }
+
+  /* STEP 2 - SERVICE */
+  .service-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    gap: var(--md);
+    margin-bottom: var(--lg);
+  }
+
+  .service-card {
+    border: 1.5px solid var(--grey-border);
+    border-radius: var(--radius-card);
+    padding: var(--lg);
+    cursor: pointer;
+    background: white;
+    transition: all 0.15s;
+  }
+
+  .service-card:hover { border-color: var(--primary-blue); background: #f5f7ff; }
+  .service-card.selected { border-color: var(--primary-blue); background: #eef2ff; }
+
+  .service-card-icon {
+    width: 40px; height: 40px;
+    border-radius: var(--radius-sm);
+    background: var(--bg);
+    display: flex; align-items: center; justify-content: center;
+    margin-bottom: var(--sm);
+    font-size: 20px;
+  }
+
+  .service-card-name { font-size: 14px; font-weight: 600; margin-bottom: 4px; }
+  .service-card-desc { font-size: 12px; color: #888; line-height: 18px; }
+
+  .duration-row {
+    display: flex;
+    gap: var(--sm);
+    margin-top: var(--md);
+    flex-wrap: wrap;
+  }
+
+  .duration-chip {
+    padding: 6px 16px;
+    border-radius: var(--radius-pill);
+    border: 1.5px solid var(--grey-border);
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    background: white;
+    color: var(--text-primary);
+    transition: all 0.15s;
+    font-family: 'Poppins', sans-serif;
+  }
+
+  .duration-chip:hover { border-color: var(--primary-blue); color: var(--primary-blue); }
+  .duration-chip.selected { border-color: var(--primary-blue); background: var(--primary-blue); color: white; }
+
+  .affectation-tabs {
+    display: flex;
+    gap: 0;
+    border: 1px solid var(--grey-border);
+    border-radius: var(--radius-sm);
+    overflow: hidden;
+    width: fit-content;
+    margin-bottom: var(--lg);
+    background: white;
+  }
+
+
+
+  .student-list {
+    display: flex;
+    flex-direction: column;
+    gap: var(--sm);
+  }
+
+  .student-card {
+    display: flex;
+    align-items: center;
+    gap: var(--md);
+    padding: var(--md) var(--lg);
+    border: 1.5px solid var(--grey-border);
+    border-radius: var(--radius-card);
+    background: white;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+
+  .student-card:hover { border-color: var(--primary-blue); background: #f5f7ff; }
+  .student-card.selected { border-color: var(--primary-blue); background: #eef2ff; }
+
+  .student-info { flex: 1; }
+  .student-name { font-size: 14px; font-weight: 600; }
+  .student-meta { font-size: 12px; color: #888; }
+
+  .algo-badge {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 11px;
+    color: var(--primary-blue);
+    background: #eef2ff;
+    padding: 3px 10px;
+    border-radius: var(--radius-pill);
+    font-weight: 500;
+  }
+
+  /* STEP 4 - DISPONIBILITES */
+  .calendar-header {
+    display: flex;
+    align-items: center;
+    gap: var(--md);
+    margin-bottom: var(--lg);
+  }
+
+  .cal-nav-btn {
+    width: 36px; height: 36px;
+    border: 1px solid var(--grey-border);
+    border-radius: var(--radius-sm);
+    background: white;
+    cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 16px;
+    color: var(--text-primary);
+    transition: all 0.15s;
+  }
+
+  .cal-nav-btn:hover { border-color: var(--primary-blue); color: var(--primary-blue); }
+
+  .cal-month { font-size: 16px; font-weight: 600; }
+
+  .time-grid {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: var(--sm);
+    margin-bottom: var(--lg);
+  }
+
+  .time-day-col { display: flex; flex-direction: column; gap: var(--xs); }
+
+  .time-day-header {
+    font-size: 12px;
+    font-weight: 600;
+    text-align: center;
+    color: #aaa;
+    padding-bottom: var(--sm);
+    border-bottom: 1px solid var(--grey-border);
+    margin-bottom: var(--xs);
+  }
+
+  .time-day-header .day-num {
+    display: block;
+    font-size: 16px;
+    font-weight: 600;
+    color: var(--text-primary);
+    margin-top: 2px;
+  }
+
+  .time-slot {
+    padding: 6px 4px;
+    border-radius: var(--radius-sm);
+    border: 1.5px solid var(--grey-border);
+    background: white;
+    text-align: center;
+    font-size: 12px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.15s;
+    color: var(--text-primary);
+    font-family: 'Poppins', sans-serif;
+  }
+
+  .time-slot:hover { border-color: var(--primary-blue); background: #f5f7ff; color: var(--primary-blue); }
+  .time-slot.selected { background: var(--primary-blue); border-color: var(--primary-blue); color: white; }
+  .time-slot.unavailable { background: var(--bg); color: #ccc; border-color: var(--grey-border); cursor: not-allowed; }
+
+  /* STEP 5 - CONFIRMATION */
+  .confirm-card {
+    background: white;
+    border: 1px solid var(--grey-border);
+    border-radius: var(--radius-card);
+    overflow: hidden;
+    margin-bottom: var(--md);
+  }
+
+  .confirm-card-header {
+    background: #f5f7ff;
+    padding: var(--md) var(--lg);
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--primary-blue);
+    border-bottom: 1px solid var(--grey-border);
+    text-transform: uppercase;
+    letter-spacing: 0.4px;
+  }
+
+  .confirm-rows { padding: var(--md) var(--lg); display: flex; flex-direction: column; gap: var(--md); }
+
+  .confirm-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 14px;
+  }
+
+  .confirm-row-label { color: #888; }
+  .confirm-row-value { font-weight: 500; color: var(--text-primary); }
+
+  /* NAVIGATION BUTTONS */
+  .step-nav {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: var(--xl);
+    padding-top: var(--lg);
+    border-top: 1px solid var(--grey-border);
+  }
+
+  .btn-back {
+    background: transparent;
+    border: 1.5px solid var(--grey-border);
+    color: var(--text-primary);
+    height: 44px;
+    padding: 0 var(--lg);
+    border-radius: var(--radius-sm);
+    font-family: 'Poppins', sans-serif;
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    display: flex; align-items: center; gap: var(--sm);
+    transition: all 0.15s;
+  }
+
+  .btn-back:hover { border-color: var(--text-primary); }
+
+  .btn-next {
+    background: var(--primary-blue);
+    border: none;
+    color: white;
+    height: 44px;
+    padding: 0 var(--xl);
+    border-radius: var(--radius-sm);
+    font-family: 'Poppins', sans-serif;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    display: flex; align-items: center; gap: var(--sm);
+    transition: all 0.15s;
+  }
+
+  .btn-next:hover { background: #011d6e; }
+
+  .btn-next.btn-disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+  }
+
+
+  .btn-confirm {
+    background: var(--primary-pink);
+    border: none;
+    color: white;
+    height: 44px;
+    padding: 0 var(--xl);
+    border-radius: var(--radius-sm);
+    font-family: 'Poppins', sans-serif;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    display: flex; align-items: center; gap: var(--sm);
+    transition: all 0.15s;
+  }
+
+  .btn-confirm:hover { background: #b8196f; }
+
+  /* SECTION LABEL */
+  .section-label {
+    font-size: 12px;
+    font-weight: 600;
+    color: #aaa;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin-bottom: var(--sm);
+    margin-top: var(--lg);
+  }
+
+  /* SUCCESS */
+  .success-screen {
+    display: none;
+    text-align: center;
+    padding: var(--xxl) var(--xl);
+  }
+
+  .success-screen.active { display: block; }
+
+  .success-icon {
+    width: 72px; height: 72px;
+    background: #eef2ff;
+    border-radius: var(--radius-pill);
+    display: flex; align-items: center; justify-content: center;
+    margin: 0 auto var(--lg);
+    font-size: 32px;
+    color: var(--primary-blue);
+  }
+
+  .tag-new {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    background: #eef2ff;
+    color: var(--primary-blue);
+    border-radius: var(--radius-pill);
+    font-size: 11px;
+    font-weight: 600;
+    padding: 3px 10px;
+  }
+
+  /* SELECTED PATIENT CARD */
+  .selected-patient-card {
+    background: #f0f4ff;
+    border: 1.5px solid #c7d5f8;
+    border-radius: var(--radius-card);
+    padding: var(--lg);
+    display: flex;
+    align-items: center;
+    gap: var(--md);
+  }
+
+  .selected-patient-card .avatar {
+    width: 44px; height: 44px;
+    font-size: 14px;
+  }
+
+  .selected-patient-info { flex: 1; }
+  .selected-patient-name { font-size: 16px; font-weight: 600; color: var(--text-primary); margin-bottom: 4px; }
+  .selected-patient-meta { font-size: 13px; color: #666; display: flex; gap: var(--lg); }
+  .selected-patient-tag {
+    display: inline-flex; align-items: center; gap: 4px;
+    background: white; border: 1px solid #c7d5f8;
+    color: var(--primary-blue); border-radius: var(--radius-pill);
+    font-size: 11px; font-weight: 500; padding: 3px 10px;
+    margin-top: var(--sm);
+  }
+
+  .btn-changer {
+    background: transparent;
+    border: 1px solid #c7d5f8;
+    color: var(--primary-blue);
+    font-family: 'Poppins', sans-serif;
+    font-size: 13px;
+    font-weight: 500;
+    padding: 7px 16px;
+    border-radius: var(--radius-sm);
+    cursor: pointer;
+    transition: all 0.15s;
+    flex-shrink: 0;
+  }
+  .btn-changer:hover { background: white; border-color: var(--primary-blue); }
+
+  /* SUGGESTION CARD */
+  .suggestion-card {
+    background: white;
+    border: 1.5px solid var(--grey-border);
+    border-radius: var(--radius-card);
+    padding: var(--lg);
+    margin-bottom: var(--md);
+  }
+
+  .suggestion-card-header {
+    display: flex;
+    align-items: center;
+    gap: var(--sm);
+    margin-bottom: var(--lg);
+  }
+
+  .suggestion-card-header svg { color: var(--primary-blue); }
+
+  .suggestion-title {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--primary-blue);
+  }
+
+  .suggestion-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: var(--md);
+    margin-bottom: var(--lg);
+  }
+
+  .suggestion-field-label {
+    font-size: 11px;
+    color: #aaa;
+    font-weight: 500;
+    text-transform: uppercase;
+    letter-spacing: 0.4px;
+    margin-bottom: 4px;
+  }
+
+  .suggestion-field-value {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--text-primary);
+  }
+
+  .btn-reuse {
+    background: var(--primary-blue);
+    border: none;
+    color: white;
+    font-family: 'Poppins', sans-serif;
+    font-size: 13px;
+    font-weight: 600;
+    padding: 10px 20px;
+    border-radius: var(--radius-pill);
+    cursor: pointer;
+    display: inline-flex; align-items: center; gap: var(--sm);
+    transition: all 0.15s;
+  }
+  .btn-reuse:hover { background: #011d6e; }
+
+
+  /* CUSTOM DROPDOWN */
+  .custom-dropdown {
+    position: relative;
+    width: 100%;
+    margin-bottom: var(--lg);
+  }
+
+  .dropdown-trigger {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 14px var(--md);
+    border: 1.5px solid var(--primary-blue);
+    border-radius: var(--radius-sm);
+    background: white;
+    cursor: pointer;
+    user-select: none;
+    transition: border-color 0.15s;
+  }
+
+  .dropdown-trigger:hover { border-color: var(--primary-blue); }
+  .dropdown-trigger.open { border-bottom-left-radius: 0; border-bottom-right-radius: 0; }
+
+  .dropdown-placeholder {
+    font-size: 14px;
+    color: #aaa;
+    font-weight: 400;
+  }
+
+  .dropdown-placeholder.selected {
+    color: var(--primary-blue);
+    font-weight: 500;
+  }
+
+  .dropdown-arrow {
+    transition: transform 0.2s;
+    color: var(--primary-blue);
+    flex-shrink: 0;
+  }
+
+  .dropdown-arrow.open { transform: rotate(180deg); }
+
+  .dropdown-menu {
+    position: absolute;
+    top: 100%;
+    left: 0; right: 0;
+    background: white;
+    border: 1.5px solid var(--primary-blue);
+    border-top: none;
+    border-bottom-left-radius: var(--radius-sm);
+    border-bottom-right-radius: var(--radius-sm);
+    z-index: 50;
+    overflow: hidden;
+    box-shadow: 0 4px 16px rgba(1,40,136,0.08);
+  }
+
+  .dropdown-option {
+    padding: 14px var(--md);
+    font-size: 14px;
+    color: var(--text-primary);
+    cursor: pointer;
+    transition: background 0.12s;
+    border-bottom: 1px solid var(--grey-border);
+  }
+
+  .dropdown-option:last-child { border-bottom: none; }
+
+  .dropdown-option:hover { background: #f0f4ff; }
+
+  .dropdown-option.selected {
+    background: #eef2ff;
+    color: var(--primary-blue);
+    font-weight: 500;
+  }
+  .badge-optional { background:#fff0f8;color:var(--primary-pink);font-size:11px;font-weight:600;padding:2px 8px;border-radius:var(--radius-pill);border:1px solid #f8c8e8; }
+
+</style>
+</head>
+<body>
+
+<!-- NAVBAR -->
+<nav>
+  <div class="nav-logo">
+    <div class="nav-logo-icon">
+      <svg viewBox="0 0 24 24" fill="none" stroke="#012888" stroke-width="2.5">
+        <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2z"/>
+        <path d="M8 12h8M12 8v8"/>
+      </svg>
+    </div>
+    StudyCare
+    <span class="badge-pro">PRO</span>
+  </div>
+
+  <ul class="nav-links">
+    <li><a href="#">Agenda</a></li>
+    <li><a href="#">Patients</a></li>
+    <li><a href="#">Étudiants</a></li>
+    <li><a href="#">Équipe</a></li>
+    <li><a href="#" class="active">Paramètres</a></li>
+  </ul>
+
+  <div class="nav-avatar">SB</div>
+</nav>
+
+<!-- BREADCRUMB -->
+<div class="breadcrumb">
+  <a href="#" onclick="return false;">
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 12H5M12 5l-7 7 7 7"/></svg>
+    Retour
+  </a>
+</div>
+
+<!-- STEPPER -->
+<div class="stepper-wrapper">
+  <div class="stepper">
+    <div class="step active" id="step-indicator-1" onclick="goToStep(1)">
+      <div class="step-circle-wrap">
+        <div class="step-circle-halo"></div>
+        <div class="step-circle" id="step-circle-1">1</div>
+      </div>
+      <div class="step-label">
+        <div class="step-num">Étape 1</div>
+        <div class="step-name">Patient</div>
+      </div>
+    </div>
+    <span class="step-arrow">›</span>
+    <div class="step" id="step-indicator-2" onclick="goToStep(2)">
+      <div class="step-circle-wrap">
+        <div class="step-circle-halo"></div>
+        <div class="step-circle" id="step-circle-2">2</div>
+      </div>
+      <div class="step-label">
+        <div class="step-num">Étape 2</div>
+        <div class="step-name">Service</div>
+      </div>
+    </div>
+    <span class="step-arrow">›</span>
+    <div class="step" id="step-indicator-3" onclick="goToStep(3)">
+      <div class="step-circle-wrap">
+        <div class="step-circle-halo"></div>
+        <div class="step-circle" id="step-circle-3">3</div>
+      </div>
+      <div class="step-label">
+        <div class="step-num">Étape 3</div>
+        <div class="step-name">Affectation</div>
+      </div>
+    </div>
+    <span class="step-arrow">›</span>
+    <div class="step" id="step-indicator-4" onclick="goToStep(4)">
+      <div class="step-circle-wrap">
+        <div class="step-circle-halo"></div>
+        <div class="step-circle" id="step-circle-4">4</div>
+      </div>
+      <div class="step-label">
+        <div class="step-num">Étape 4</div>
+        <div class="step-name">Disponibilités</div>
+      </div>
+    </div>
+    <span class="step-arrow">›</span>
+    <div class="step" id="step-indicator-5" onclick="goToStep(5)">
+      <div class="step-circle-wrap">
+        <div class="step-circle-halo"></div>
+        <div class="step-circle" id="step-circle-5">5</div>
+      </div>
+      <div class="step-label">
+        <div class="step-num">Étape 5</div>
+        <div class="step-name">Confirmation</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- MAIN -->
+<div class="main-layout">
+  <div class="content-area">
+
+    <!-- STEP 1: PATIENT -->
+    <div class="step-panel active" id="panel-1">
+      <h2 class="step-title">Identifier le patient</h2>
+      <p class="step-subtitle">Recherchez un patient existant ou créez une fiche en quelques secondes</p>
+
+      <!-- Search mode (default) -->
+      <div id="patient-search-mode">
+        <div class="search-row">
+          <div class="search-input-wrap">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+            <input type="text" class="search-input" placeholder="Rechercher un patient" oninput="filterPatients(this.value)">
+          </div>
+          <button class="btn-primary" onclick="selectNewPatient()">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 5v14M5 12h14"/></svg>
+            Nouveau patient
+          </button>
+        </div>
+        <div class="patient-list" id="patient-list"></div>
+      </div>
+
+      <!-- Selected patient mode -->
+      <div id="patient-selected-mode" style="display:none;">
+        <div class="suggestion-card" id="suggestion-card" style="display:none;margin-bottom:var(--md);"></div>
+        <div class="selected-patient-card" id="selected-patient-card"></div>
+      </div>
+
+      <div class="step-nav">
+        <div></div>
+        <button class="btn-next" onclick="nextStep()" id="btn-next-1">
+          Choisir la prestation
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- STEP 2: SERVICE -->
+    <div class="step-panel" id="panel-2">
+      <h2 class="step-title">Choisir la prestation</h2>
+      <p class="step-subtitle">Sélectionnez le type de prestation à réserver</p>
+
+      <!-- Custom dropdown -->
+      <div class="custom-dropdown" id="service-dropdown">
+        <div class="dropdown-trigger" onclick="toggleDropdown()" id="dropdown-trigger">
+          <span class="dropdown-placeholder" id="dropdown-label">Choix de prestation</span>
+          <svg class="dropdown-arrow" id="dropdown-arrow" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg>
+        </div>
+        <div class="dropdown-menu" id="dropdown-menu" style="display:none;">
+          <!-- injected by JS -->
+        </div>
+      </div>
+
+      <div class="step-nav">
+        <button class="btn-back" onclick="prevStep()">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 12H5M12 5l-7 7 7 7"/></svg>
+          Retour
+        </button>
+        <button class="btn-next" onclick="nextStep()" id="btn-next-2">
+          Étape suivante
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- STEP 3: AFFECTATION -->
+    <div class="step-panel" id="panel-3">
+      <h2 class="step-title">Affectation du rendez-vous</h2>
+      <p class="step-subtitle">Choisissez le mode d'affectation du rendez-vous.</p>
+
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:24px;">
+        <div id="card-auto" style="display:flex;align-items:center;gap:16px;padding:16px 24px;border:1.5px solid #E7E7E7;border-radius:12px;background:white;cursor:pointer;" onclick="setMode('auto')">
+          <div id="icon-auto" style="width:40px;height:40px;background:#012888;border-radius:999px;display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+          </div>
+          <div>
+            <div id="name-auto" style="font-size:15px;font-weight:600;color:#012888;">Automatique</div>
+            <div style="font-size:12px;color:#888;">Recommandée</div>
+          </div>
+        </div>
+        <div id="card-manual" style="display:flex;align-items:center;gap:16px;padding:16px 24px;border:1.5px solid #E7E7E7;border-radius:12px;background:white;cursor:pointer;" onclick="setMode('manual')">
+          <div id="icon-manual" style="width:40px;height:40px;background:#FAFAFA;border-radius:999px;display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#aaa" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+          </div>
+          <div>
+            <div id="name-manual" style="font-size:15px;font-weight:600;color:#27262A;">Manuel</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- AUTO content -->
+      <div id="content-auto">
+        <div style="display:flex;align-items:flex-start;gap:16px;background:#f0f4ff;border-radius:12px;padding:16px 24px;margin-bottom:16px;">
+          <div style="width:36px;height:36px;background:#012888;border-radius:999px;display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+          </div>
+          <div>
+            <div style="font-size:14px;font-weight:600;margin-bottom:4px;">Comment fonctionne l'affectation automatique ?</div>
+            <div style="font-size:13px;color:#666;">StudyCare sélectionne automatiquement l'étudiant, le tuteur et la salle les plus adaptés pour ce rendez-vous.</div>
+          </div>
+        </div>
+        <div style="font-size:13px;font-weight:600;color:#27262A;margin-bottom:4px;">Tuteur <span style="background:#fff0f8;color:#DD1F8B;font-size:11px;font-weight:600;padding:2px 8px;border-radius:999px;border:1px solid #f8c8e8;">Optionnel</span></div>
+        <div style="font-size:12px;color:#aaa;margin-bottom:8px;">Sélectionnez le tuteur supervisant cette séance.</div>
+        <select onchange="state.teacher=this.value||null;updateRecap();" style="width:100%;height:48px;border:1px solid #E7E7E7;border-radius:8px;padding:0 16px;font-family:'Poppins',sans-serif;font-size:14px;background:white;outline:none;cursor:pointer;">
+          <option value="">Aucun tuteur</option>
+          <option>Dr. Martin</option>
+          <option>Dr. Lefebvre</option>
+          <option>Dr. Rousseau</option>
+          <option>Dr. Bernard</option>
+        </select>
+      </div>
+
+      <!-- MANUAL content -->
+      <div id="content-manual" style="display:none;">
+        <div style="border:2px solid #012888;border-radius:12px;padding:24px;margin-bottom:16px;background:#f8faff;">
+          <div style="display:flex;align-items:center;gap:8px;margin-bottom:4px;">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#012888" stroke-width="2"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg>
+            <span style="font-size:15px;font-weight:600;">Intervenants</span>
+          </div>
+          <div style="font-size:13px;color:#888;margin-bottom:16px;">Personnes en charge de la consultation</div>
+
+          <div style="margin-bottom:16px;">
+            <div style="font-size:13px;font-weight:600;margin-bottom:4px;">Étudiant</div>
+            <div style="font-size:12px;color:#aaa;margin-bottom:8px;">Sélectionnez l'étudiant qui réalisera la consultation.</div>
+            <select onchange="state.student=this.value?{id:1,name:this.value}:null;updateRecap();" style="width:100%;height:48px;border:1px solid #E7E7E7;border-radius:8px;padding:0 16px;font-family:'Poppins',sans-serif;font-size:14px;background:white;outline:none;cursor:pointer;">
+              <option value="">Aucun étudiant</option>
+              <option>Léa Moreau — 4e année</option>
+              <option>Antoine Blanc — 3e année</option>
+              <option>Camille Klein — 4e année</option>
+              <option>Hugo Perrin — 2e année</option>
+            </select>
+          </div>
+
+          <div>
+            <div style="font-size:13px;font-weight:600;margin-bottom:4px;">Tuteur <span style="background:#fff0f8;color:#DD1F8B;font-size:11px;font-weight:600;padding:2px 8px;border-radius:999px;border:1px solid #f8c8e8;">Optionnel</span></div>
+            <div style="font-size:12px;color:#aaa;margin-bottom:8px;">Sélectionnez le tuteur supervisant cette séance.</div>
+            <select onchange="state.teacher=this.value||null;updateRecap();" style="width:100%;height:48px;border:1px solid #E7E7E7;border-radius:8px;padding:0 16px;font-family:'Poppins',sans-serif;font-size:14px;background:white;outline:none;cursor:pointer;">
+              <option value="">Aucun tuteur</option>
+              <option>Dr. Martin</option>
+              <option>Dr. Lefebvre</option>
+              <option>Dr. Rousseau</option>
+              <option>Dr. Bernard</option>
+            </select>
+          </div>
+        </div>
+
+        <div style="display:flex;align-items:center;gap:8px;margin-bottom:4px;">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#DD1F8B" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+          <span style="font-size:15px;font-weight:600;">Observation</span>
+          <span style="background:#fff0f8;color:#DD1F8B;font-size:11px;font-weight:600;padding:2px 8px;border-radius:999px;border:1px solid #f8c8e8;">Optionnel</span>
+        </div>
+        <div style="font-size:13px;color:#888;margin-bottom:16px;">Présence pédagogique sans intervention</div>
+        <div style="font-size:13px;font-weight:600;margin-bottom:4px;">Étudiant observateur</div>
+        <div style="font-size:12px;color:#aaa;margin-bottom:8px;">Sélectionnez l'étudiant qui assistera à la consultation.</div>
+        <select style="width:100%;height:48px;border:1px solid #E7E7E7;border-radius:8px;padding:0 16px;font-family:'Poppins',sans-serif;font-size:14px;background:white;outline:none;cursor:pointer;">
+          <option value="">Aucun observateur</option>
+          <option>Léa Moreau — 4e année</option>
+          <option>Antoine Blanc — 3e année</option>
+          <option>Camille Klein — 4e année</option>
+          <option>Hugo Perrin — 2e année</option>
+        </select>
+      </div>
+
+      <div class="step-nav">
+        <button class="btn-back" onclick="prevStep()">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 12H5M12 5l-7 7 7 7"/></svg>
+          Retour
+        </button>
+        <button class="btn-next" onclick="nextStep()" id="btn-next-3">
+          Voir les disponibilités
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- STEP 4: DISPONIBILITES -->
+    <div class="step-panel" id="panel-4">
+      <h2 class="step-title">Choisir une disponibilité</h2>
+      <p class="step-subtitle">Sélectionnez le créneau et la salle pour le rendez-vous</p>
+
+      <div class="calendar-header">
+        <button class="cal-nav-btn" onclick="changeWeek(-1)">‹</button>
+        <span class="cal-month" id="cal-week-label"></span>
+        <button class="cal-nav-btn" onclick="changeWeek(1)">›</button>
+      </div>
+
+      <div class="time-grid" id="time-grid"></div>
+
+      <p class="section-label">Salle</p>
+      <div class="duration-row" id="salle-row">
+        <button class="duration-chip selected" onclick="selectSalle(this,'Salle N°1')">Salle N°1</button>
+        <button class="duration-chip" onclick="selectSalle(this,'Salle N°2')">Salle N°2</button>
+        <button class="duration-chip" onclick="selectSalle(this,'Salle N°3')">Salle N°3</button>
+      </div>
+
+      <div class="step-nav">
+        <button class="btn-back" onclick="prevStep()">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 12H5M12 5l-7 7 7 7"/></svg>
+          Retour
+        </button>
+        <button class="btn-next" onclick="nextStep()" id="btn-next-4">
+          Étape suivante
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- STEP 5: CONFIRMATION -->
+    <div class="step-panel" id="panel-5">
+      <h2 class="step-title">Confirmer le rendez-vous</h2>
+      <p class="step-subtitle">Vérifiez les informations avant de valider</p>
+
+      <div class="confirm-card">
+        <div class="confirm-card-header">Informations du rendez-vous</div>
+        <div class="confirm-rows">
+          <div class="confirm-row">
+            <span class="confirm-row-label">Patient</span>
+            <span class="confirm-row-value" id="confirm-patient">—</span>
+          </div>
+          <div class="confirm-row">
+            <span class="confirm-row-label">Service</span>
+            <span class="confirm-row-value" id="confirm-service">—</span>
+          </div>
+          <div class="confirm-row">
+            <span class="confirm-row-label">Durée</span>
+            <span class="confirm-row-value" id="confirm-duration">—</span>
+          </div>
+          <div class="confirm-row">
+            <span class="confirm-row-label">Étudiant</span>
+            <span class="confirm-row-value" id="confirm-student">—</span>
+          </div>
+          <div class="confirm-row">
+            <span class="confirm-row-label">Date & heure</span>
+            <span class="confirm-row-value" id="confirm-datetime">—</span>
+          </div>
+          <div class="confirm-row">
+            <span class="confirm-row-label">Salle</span>
+            <span class="confirm-row-value" id="confirm-salle">—</span>
+          </div>
+        </div>
+      </div>
+
+      <div style="margin-top:var(--md);">
+        <p class="section-label">Notes (facultatif)</p>
+        <textarea placeholder="Commentaires, instructions particulières…" style="width:100%;height:80px;border:1px solid var(--grey-border);border-radius:var(--radius-sm);padding:12px 14px;font-family:'Poppins',sans-serif;font-size:14px;color:var(--text-primary);resize:vertical;outline:none;"></textarea>
+      </div>
+
+      <div class="step-nav">
+        <button class="btn-back" onclick="prevStep()">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 12H5M12 5l-7 7 7 7"/></svg>
+          Retour
+        </button>
+        <button class="btn-confirm" onclick="confirmRDV()">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M20 6L9 17l-5-5"/></svg>
+          Confirmer le RDV
+        </button>
+      </div>
+    </div>
+
+    <!-- SUCCESS -->
+    <div class="success-screen" id="success-screen">
+      <div class="success-icon">✓</div>
+      <h2 class="step-title" style="margin-bottom:var(--sm);">Rendez-vous confirmé !</h2>
+      <p class="step-subtitle" style="max-width:400px;margin:0 auto var(--lg);">Le rendez-vous a bien été enregistré. Un email de confirmation a été envoyé au patient.</p>
+      <button class="btn-next" onclick="resetFlow()" style="margin:0 auto;">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 5v14M5 12h14"/></svg>
+        Nouveau RDV
+      </button>
+    </div>
+
+  </div><!-- end content-area -->
+
+  <!-- SIDEBAR RECAP -->
+  <div class="sidebar-recap">
+    <div class="recap-title">Récapitulatif</div>
+    <div class="recap-progress">
+      <div class="recap-progress-bar" id="recap-progress-bar" style="width:20%"></div>
+    </div>
+    <div class="recap-items">
+      <div class="recap-item">
+        <div class="recap-icon" id="ri-patient">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+        </div>
+        <div>
+          <div class="recap-item-label">Patient</div>
+          <div class="recap-item-value empty" id="rv-patient">—</div>
+        </div>
+      </div>
+      <div class="recap-item">
+        <div class="recap-icon" id="ri-service">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
+        </div>
+        <div>
+          <div class="recap-item-label">Service</div>
+          <div class="recap-item-value empty" id="rv-service">—</div>
+        </div>
+      </div>
+      <div class="recap-item">
+        <div class="recap-icon" id="ri-duration">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>
+        </div>
+        <div>
+          <div class="recap-item-label">Durée</div>
+          <div class="recap-item-value empty" id="rv-duration">—</div>
+        </div>
+      </div>
+      <div class="recap-item">
+        <div class="recap-icon" id="ri-student">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg>
+        </div>
+        <div>
+          <div class="recap-item-label">Étudiant</div>
+          <div class="recap-item-value empty" id="rv-student">—</div>
+        </div>
+      </div>
+      <div class="recap-item">
+        <div class="recap-icon" id="ri-teacher">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+        </div>
+        <div>
+          <div class="recap-item-label">Enseignant</div>
+          <div class="recap-item-value empty" id="rv-teacher">—</div>
+        </div>
+      </div>
+      <div class="recap-item">
+        <div class="recap-icon" id="ri-salle">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+        </div>
+        <div>
+          <div class="recap-item-label">Salle</div>
+          <div class="recap-item-value empty" id="rv-salle">—</div>
+        </div>
+      </div>
+      <div class="recap-item">
+        <div class="recap-icon" id="ri-date">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+        </div>
+        <div>
+          <div class="recap-item-label">Date & heure</div>
+          <div class="recap-item-value empty" id="rv-date">—</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+// ---- STATE ----
+let state = {
+  step: 1,
+  patient: null,
+  service: null,
+  duration: null,
+  student: null,
+  teacher: null,
+  datetime: null,
+  salle: 'Salle N°1',
+};
+
+function resetFlow() {
+  state = { step:1, patient:null, service:null, duration:null, student:null, teacher:null, datetime:null, salle:'Salle N°1' };
+  weekOffset = 0;
+  goToStep(1);
+  document.getElementById('patient-search-mode').style.display = 'block';
+  document.getElementById('patient-selected-mode').style.display = 'none';
+  document.getElementById('success-screen').classList.remove('active');
+  document.querySelector('.sidebar-recap').style.display = '';
+  renderPatients(patients);
+  renderServices();
+  renderCalendar();
+  setMode('auto');
+  updateRecap();
+}
+
+// ---- DATA ----
+const patients = [
+  { id:1, initials:'JG', name:'Jacques Garnier',  email:'jacques.garnier@gmail.com',  phone:'06 12 34 56 78', color:'#012888' },
+  { id:2, initials:'ML', name:'Marcel Lemoine',   email:'marcel.lemoine@gmail.com',   phone:'06 23 45 67 89', color:'#0A5ACC' },
+  { id:3, initials:'CL', name:'Claire Lefevre',   email:'claire.lefevre@gmail.com',   phone:'06 34 56 78 90', color:'#DD1F8B' },
+  { id:4, initials:'TP', name:'Thomas Petit',     email:'thomas.petit@gmail.com',     phone:'06 45 67 89 01', color:'#6B7280' },
+  { id:5, initials:'SD', name:'Sophie Dubois',    email:'sophie.dubois@gmail.com',    phone:'06 56 78 90 12', color:'#059669' },
+  { id:6, initials:'PR', name:'Pierre Renault',   email:'pierre.renault@gmail.com',   phone:'06 67 89 01 23', color:'#D97706' },
+];
+
+const services = [
+  { id:1, name:'Consultation initiale', duration:'120 min' },
+  { id:2, name:'Entretien de suivi, individuel ou familial', duration:'90 min' },
+  { id:3, name:'Bilan psychologique : fonctionnement psycho affectif', duration:'60 min' },
+  { id:4, name:'Bilan psychologique, évaluation du fonctionnement intellectuel et cognitif', duration:'120 min' },
+  { id:5, name:'Séance étiopathie', duration:'45 min' },
+];
+
+const lastRDV = {
+  1: { date:'12 Mars 2026', student:'Léa Moreau', service:'Suivi de consultation', serviceId:2, duration:'90 min', studentId:1 },
+  2: { date:'3 Fév 2026',   student:'Antoine Blanc', service:'Suivi de consultation', serviceId:2, duration:'90 min', studentId:2 },
+  3: null,
+  4: { date:'18 Avr 2026', student:'Camille Klein', service:'Bilan psychologique', serviceId:3, duration:'60 min', studentId:3 },
+  5: null,
+  6: { date:'22 Jan 2026', student:'Léa Moreau', service:'Suivi de consultation', serviceId:2, duration:'90 min', studentId:1 },
+};
+
+// ---- PATIENTS ----
+function renderPatients(list) {
+  const el = document.getElementById('patient-list');
+  if (!el) return;
+  el.innerHTML = list.map(p => `
+    <div class="patient-row ${state.patient && state.patient.id === p.id ? 'selected' : ''}" data-pid="${p.id}" style="cursor:pointer;">
+      <div class="avatar" style="background:${p.color};border-radius:999px;width:36px;height:36px;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;color:white;flex-shrink:0;">${p.initials}</div>
+      <span class="patient-name">${p.name}</span>
+      <span class="patient-email">${p.email}</span>
+      <span class="patient-phone">${p.phone}</span>
+      <span class="row-arrow">›</span>
+    </div>
+  `).join('');
+
+  // Use event delegation — much more reliable than inline onclick
+  el.onclick = function(e) {
+    const row = e.target.closest('[data-pid]');
+    if (!row) return;
+    selectPatient(parseInt(row.dataset.pid));
+  };
+}
+
+function filterPatients(q) {
+  const filtered = patients.filter(p =>
+    p.name.toLowerCase().includes(q.toLowerCase()) ||
+    p.email.toLowerCase().includes(q.toLowerCase())
+  );
+  renderPatients(filtered);
+}
+
+function selectPatient(id) {
+  state.patient = patients.find(p => p.id === id);
+  showSelectedPatient();
+  updateRecap();
+  enableNext('btn-next-1');
+}
+
+function selectNewPatient() {
+  state.patient = { id:99, initials:'NP', name:'Nouveau patient', email:'', phone:'', color:'#6B7280' };
+  showSelectedPatient();
+  updateRecap();
+  enableNext('btn-next-1');
+}
+
+function showSelectedPatient() {
+  const p = state.patient;
+  document.getElementById('patient-search-mode').style.display = 'none';
+  document.getElementById('patient-selected-mode').style.display = 'block';
+
+  document.getElementById('selected-patient-card').innerHTML = `
+    <div class="avatar" style="background:${p.color}">${p.initials}</div>
+    <div class="selected-patient-info">
+      <div class="selected-patient-name">${p.name}</div>
+      <div class="selected-patient-meta">
+        ${p.phone ? `<span>${p.phone}</span>` : ''}
+        ${p.email ? `<span>${p.email}</span>` : ''}
+      </div>
+      ${p.id !== 99 ? '<span class="selected-patient-tag">4 consultations</span>' : ''}
+    </div>
+    <button class="btn-changer" onclick="changePatient()">Changer</button>
+  `;
+
+  const rdv = lastRDV[p.id];
+  const suggEl = document.getElementById('suggestion-card');
+  if (rdv) {
+    suggEl.style.display = 'block';
+    suggEl.innerHTML = `
+      <div class="suggestion-card-header">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/>
+        </svg>
+        <span class="suggestion-title">Suggestion personnalisée</span>
+      </div>
+      <div class="suggestion-grid">
+        <div><div class="suggestion-field-label">Dernier rendez-vous</div><div class="suggestion-field-value">${rdv.date}</div></div>
+        <div><div class="suggestion-field-label">Étudiant</div><div class="suggestion-field-value">${rdv.student}</div></div>
+        <div><div class="suggestion-field-label">Service</div><div class="suggestion-field-value">${rdv.service}</div></div>
+      </div>
+      <button class="btn-reuse" onclick="reuseConfig(${p.id})">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M23 4v6h-6M1 20v-6h6"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>
+        Réutiliser la dernière configuration
+      </button>
+    `;
+  } else {
+    suggEl.style.display = 'none';
+  }
+  enableNext('btn-next-1');
+}
+
+function changePatient() {
+  state.patient = null;
+  document.getElementById('patient-search-mode').style.display = 'block';
+  document.getElementById('patient-selected-mode').style.display = 'none';
+  disableNext('btn-next-1');
+  updateRecap();
+  renderPatients(patients);
+}
+
+function reuseConfig(patientId) {
+  const rdv = lastRDV[patientId];
+  if (!rdv) return;
+  state.service = services.find(s => s.id === rdv.serviceId);
+  state.duration = rdv.duration;
+  state.student = { id:0, name:'Affectation automatique' };
+  updateRecap();
+  state.step = 4;
+  renderStep();
+  renderCalendar();
+}
+
+// ---- SERVICES ----
+function renderServices() {
+  const menu = document.getElementById('dropdown-menu');
+  if (!menu) return;
+  menu.innerHTML = services.map(s => `
+    <div class="dropdown-option ${state.service && state.service.id === s.id ? 'selected' : ''}"
+         onclick="selectService(${s.id})">
+      ${s.name} (${s.duration})
+    </div>
+  `).join('');
+}
+
+function toggleDropdown() {
+  const menu = document.getElementById('dropdown-menu');
+  const arrow = document.getElementById('dropdown-arrow');
+  const trigger = document.getElementById('dropdown-trigger');
+  const isOpen = menu.style.display !== 'none';
+  menu.style.display = isOpen ? 'none' : 'block';
+  arrow.classList.toggle('open', !isOpen);
+  trigger.classList.toggle('open', !isOpen);
+  if (!isOpen) renderServices();
+}
+
+function selectService(id) {
+  state.service = services.find(s => s.id === id);
+  state.duration = state.service.duration;
+  const label = document.getElementById('dropdown-label');
+  label.textContent = state.service.name + ' (' + state.service.duration + ')';
+  label.classList.add('selected');
+  document.getElementById('dropdown-menu').style.display = 'none';
+  document.getElementById('dropdown-arrow').classList.remove('open');
+  document.getElementById('dropdown-trigger').classList.remove('open');
+  updateRecap();
+}
+
+function selectStudentVal(val) {
+  state.student = val ? { id:1, name: val } : null;
+  updateRecap();
+}
+function selectTutorVal(val) {
+  state.teacher = val || null;
+  updateRecap();
+}
+function renderStudents() {}
+
+// ---- CALENDAR ----
+let weekOffset = 0;
+
+function renderCalendar() {
+  const label = document.getElementById('cal-week-label');
+  const grid = document.getElementById('time-grid');
+
+  const today = new Date();
+  today.setDate(today.getDate() + weekOffset * 7);
+  const monday = new Date(today);
+  monday.setDate(today.getDate() - today.getDay() + 1);
+
+  const days = ['Lun', 'Mar', 'Mer', 'Jeu', 'Ven', 'Sam', 'Dim'];
+  const months = ['Jan','Fév','Mar','Avr','Mai','Juin','Juil','Aoû','Sep','Oct','Nov','Déc'];
+
+  const endDay = new Date(monday); endDay.setDate(monday.getDate() + 6);
+  label.textContent = `${monday.getDate()} – ${endDay.getDate()} ${months[endDay.getMonth()]} ${endDay.getFullYear()}`;
+
+  const slots = ['08:00','08:30','09:00','09:30','10:00','10:30','11:00','11:30','14:00','14:30','15:00','15:30','16:00','16:30','17:00'];
+
+  grid.innerHTML = days.map((day, i) => {
+    const d = new Date(monday); d.setDate(monday.getDate() + i);
+    const isPast = d < new Date() && d.toDateString() !== new Date().toDateString();
+    return `
+      <div class="time-day-col">
+        <div class="time-day-header">
+          ${day}<span class="day-num">${d.getDate()}</span>
+        </div>
+        ${slots.map(slot => {
+          const unavail = isPast || (Math.random() < 0.3 && !isPast);
+          const dateStr = `${days[i]} ${d.getDate()} ${months[d.getMonth()]} — ${slot}`;
+          const isSelected = state.datetime === dateStr;
+          return `<button class="time-slot ${unavail ? 'unavailable' : ''} ${isSelected ? 'selected' : ''}"
+            onclick="${unavail ? '' : `selectSlot(this,'${dateStr}')`}">${slot}</button>`;
+        }).join('')}
+      </div>
+    `;
+  }).join('');
+}
+
+function changeWeek(dir) {
+  weekOffset += dir;
+  renderCalendar();
+}
+
+function selectSlot(btn, dateStr) {
+  document.querySelectorAll('.time-slot').forEach(s => s.classList.remove('selected'));
+  btn.classList.add('selected');
+  state.datetime = dateStr;
+  updateRecap();
+  enableNext('btn-next-4');
+}
+
+function selectSalle(btn, salle) {
+  document.querySelectorAll('#salle-row .duration-chip').forEach(c => c.classList.remove('selected'));
+  btn.classList.add('selected');
+  state.salle = salle;
+  updateRecap();
+}
+
+// ---- RECAP ----
+function updateRecap() {
+  const set = (id, val, iconId) => {
+    const el = document.getElementById(id);
+    if (val) {
+      el.textContent = val;
+      el.classList.remove('empty');
+      if (iconId) document.getElementById(iconId).classList.add('filled');
+    } else {
+      el.textContent = '—';
+      el.classList.add('empty');
+      if (iconId) document.getElementById(iconId).classList.remove('filled');
+    }
+  };
+
+  set('rv-patient',  state.patient  ? state.patient.name   : null, 'ri-patient');
+  set('rv-service',  state.service  ? state.service.name   : null, 'ri-service');
+  set('rv-duration', state.duration ? state.duration       : null, 'ri-duration');
+  set('rv-student',  state.student  ? state.student.name   : null, 'ri-student');
+  set('rv-teacher',  state.teacher  ? state.teacher        : null, 'ri-teacher');
+  set('rv-salle',    state.salle    ? state.salle           : null, 'ri-salle');
+  set('rv-date',     state.datetime ? state.datetime        : null, 'ri-date');
+
+  // progress
+  const filled = [state.patient, state.service, state.duration, state.student, state.datetime].filter(Boolean).length;
+  document.getElementById('recap-progress-bar').style.width = `${Math.max(20, (filled / 5) * 100)}%`;
+
+  // Sync button visual states
+  const step3ok = (typeof affMode !== 'undefined' && affMode === 'auto') ? true : !!state.student;
+  const guards = [null, state.patient, state.service, step3ok, state.datetime];
+  for (let i = 1; i <= 4; i++) {
+    const btn = document.getElementById('btn-next-' + i);
+    if (btn) {
+      if (guards[i]) btn.classList.remove('btn-disabled');
+      else btn.classList.add('btn-disabled');
+    }
+  }
+}
+
+// ---- CONFIRM ----
+function fillConfirmation() {
+  document.getElementById('confirm-patient').textContent  = state.patient  ? state.patient.name  : '—';
+  document.getElementById('confirm-service').textContent  = state.service  ? state.service.name  : '—';
+  document.getElementById('confirm-duration').textContent = state.duration ? state.duration       : '—';
+  document.getElementById('confirm-student').textContent  = state.student  ? state.student.name  : '—';
+  document.getElementById('confirm-datetime').textContent = state.datetime ? state.datetime       : '—';
+  document.getElementById('confirm-salle').textContent    = state.salle    ? state.salle          : '—';
+}
+
+function confirmRDV() {
+  document.querySelectorAll('.step-panel').forEach(p => p.classList.remove('active'));
+  document.getElementById('success-screen').classList.add('active');
+  document.querySelector('.sidebar-recap').style.display = 'none';
+}
+
+function resetFlow() {
+  state = { step:1, patient:null, service:null, duration:null, student:null, datetime:null, salle:'Salle N°1' };
+  weekOffset = 0;
+  goToStep(1);
+  renderPatients(patients);
+  renderServices();
+  renderStudents();
+  renderCalendar();
+  updateRecap();
+  document.getElementById('success-screen').classList.remove('active');
+  document.querySelector('.sidebar-recap').style.display = '';
+  document.getElementById('duration-section').style.display = 'none';
+  ['btn-next-1','btn-next-2','btn-next-3','btn-next-4'].forEach(id => disableNext(id));
+}
+
+// ---- NAVIGATION ----
+function enableNext(btnId) {
+  const btn = document.getElementById(btnId);
+  btn.classList.remove('btn-disabled');
+}
+
+function disableNext(btnId) {
+  const btn = document.getElementById(btnId);
+  btn.classList.add('btn-disabled');
+}
+
+function goToStep(n) {
+  if (n > state.step) return; // can only go back
+  state.step = n;
+  renderStep();
+}
+
+function nextStep() {
+  // Step 1: need patient
+  if (state.step === 1 && !state.patient) return;
+  // Step 2: need service
+  if (state.step === 2 && !state.service) return;
+  // Step 3: always OK
+  // Step 4: need datetime
+  if (state.step === 4 && !state.datetime) return;
+
+  if (state.step < 5) {
+    state.step++;
+    if (state.step === 5) fillConfirmation();
+    renderStep();
+  }
+}
+
+function prevStep() {
+  if (state.step > 1) {
+    state.step--;
+    renderStep();
+  }
+}
+
+function renderStep() {
+  document.querySelectorAll('.step-panel').forEach(p => p.classList.remove('active'));
+  document.getElementById(`panel-${state.step}`).classList.add('active');
+
+  document.querySelectorAll('.step').forEach((s, i) => {
+    s.classList.remove('active','done');
+    if (i + 1 === state.step) s.classList.add('active');
+    else if (i + 1 < state.step) s.classList.add('done');
+  });
+
+  // checkmarks on done steps
+  document.querySelectorAll('.step.done .step-circle').forEach((c, i) => {
+    c.innerHTML = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="3"><path d="M20 6L9 17l-5-5"/></svg>`;
+  });
+  document.querySelectorAll('.step:not(.done) .step-circle').forEach(c => {
+    const n = c.closest('.step').id.replace('step-indicator-','');
+    c.innerHTML = n;
+  });
+
+  updateRecap();
+}
+
+// ---- STEP 3 AFFECTATION ----
+let affMode = 'auto';
+
+function setMode(mode) {
+  affMode = mode;
+  var ca = document.getElementById('card-auto');
+  var cm = document.getElementById('card-manual');
+  var ia = document.getElementById('icon-auto');
+  var im = document.getElementById('icon-manual');
+  var na = document.getElementById('name-auto');
+  var nm = document.getElementById('name-manual');
+  var ca2 = document.getElementById('content-auto');
+  var cm2 = document.getElementById('content-manual');
+  if (!ca || !cm) return;
+  if (mode === 'auto') {
+    ca.style.borderColor = '#012888'; ca.style.background = '#eef2ff';
+    cm.style.borderColor = '#E7E7E7'; cm.style.background = 'white';
+    ia.style.background = '#012888'; ia.querySelector('svg').setAttribute('stroke','white');
+    im.style.background = '#FAFAFA'; im.querySelector('svg').setAttribute('stroke','#aaa');
+    na.style.color = '#012888'; nm.style.color = '#27262A';
+    ca2.style.display = 'block'; cm2.style.display = 'none';
+    state.student = { id:0, name:'Affectation automatique' };
+  } else {
+    cm.style.borderColor = '#012888'; cm.style.background = '#eef2ff';
+    ca.style.borderColor = '#E7E7E7'; ca.style.background = 'white';
+    im.style.background = '#012888'; im.querySelector('svg').setAttribute('stroke','white');
+    ia.style.background = '#FAFAFA'; ia.querySelector('svg').setAttribute('stroke','#aaa');
+    nm.style.color = '#012888'; na.style.color = '#27262A';
+    cm2.style.display = 'block'; ca2.style.display = 'none';
+    state.student = null;
+  }
+  updateRecap();
+}
+
+function renderStudents() {}
+
+document.addEventListener("DOMContentLoaded", function() {
+  renderPatients(patients);
+  renderServices();
+  renderCalendar();
+  setMode("auto");
+  state.student = { id:0, name:'Affectation automatique' };
+  updateRecap();
+});
+</script>
+</body>
+</html>
